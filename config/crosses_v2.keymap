@@ -1,0 +1,276 @@
+/*
+ * Crosses V2, 54 keys - Mason's layout
+ *
+ * Ported from the Velvet v3 keymap (velvet_v3_ui) by way of the 3-thumb Toucan2
+ * version, plus the SlabBoard's number row.
+ *
+ * The right half is central. This file must be built for, and flashed to, both halves.
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/input_transform.h>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/outputs.h>
+#include <dt-bindings/zmk/pointing.h>
+
+#define BASE   0
+#define MOUSE  1
+#define SCROLL 2
+#define SNIPER 3
+#define NAV    4
+#define SYM    5
+#define ADJ    6
+
+/* Hold-tap timing (from the Velvet) */
+&mt {
+    tapping-term-ms = <275>;
+    flavor = "tap-preferred";
+    quick-tap-ms = <200>;
+    require-prior-idle-ms = <150>;
+};
+
+&lt {
+    tapping-term-ms = <275>;
+    flavor = "tap-preferred";
+};
+
+/* Macros (from the Velvet) */
+/ {
+    macros {
+        // Select all, then Cmd+Opt+1 (WiseTime caps)
+        cap_in_Chrome: cap_in_Chrome {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_tap>
+                , <&kp LG(A)>
+                , <&macro_wait_time 100>
+                , <&macro_tap>
+                , <&kp LG(LA(N1))>;
+        };
+
+        maching_parentheses: maching_parentheses {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_tap>
+                , <&kp LS(N9)>
+                , <&macro_tap>
+                , <&kp LS(N0)>
+                , <&macro_tap>
+                , <&kp SPACE>
+                , <&macro_tap>
+                , <&kp LEFT>
+                , <&kp LEFT>;
+        };
+
+        maching_brakets: maching_brakets {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_tap>
+                , <&kp LBKT>
+                , <&macro_tap>
+                , <&kp RBKT>
+                , <&macro_tap>
+                , <&kp LEFT>
+                , <&macro_wait_time 15>
+                , <&macro_tap>
+                , <&caps_word>;
+        };
+
+        Paste_Unformatted_Word: Paste_Unformatted_Word {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LG(LC(V))>
+                , <&macro_wait_time 200>
+                , <&kp U>
+                , <&macro_tap_time 100>
+                , <&kp RET>;
+        };
+    };
+};
+
+/* Behaviors (from the Velvet) */
+/ {
+    behaviors {
+        // Tap: () macro, hold: [] macro
+        macro_hold_tap: macro_hold_tap {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            bindings = <&maching_brakets>, <&maching_parentheses>;
+            flavor = "tap-preferred";
+            quick-tap-ms = <200>;
+        };
+
+        bspc_del: bspc_del {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp BSPC>, <&kp DEL>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        right_colon: right_colon {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mt LA(RIGHT) RIGHT>, <&kp COLON>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        paste_unformatted_word: paste_unformatted_word {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&Paste_Unformatted_Word>, <&kp LG(LA(LS(V)))>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+    };
+};
+
+/ {
+    chosen { zmk,physical-layout = &gggw_crosses_54_layout; };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        base {
+            display-name = "Base";
+            // Most letters: hold for Cmd+letter. Hold the = key for Alt, hold Tab = Ctrl, hold ; = Scroll.
+            bindings = <
+                &kp ESC         &kp N1       &kp N2       &kp N3       &kp N4       &kp N5           &kp N6           &kp N7       &kp N8       &kp N9       &kp N0           &kp MINUS
+                &mt LALT EQUAL  &kp Q        &kp W        &kp E        &kp R        &kp T            &mt LG(Y) Y      &mt LG(U) U  &mt LG(I) I  &mt LG(O) O  &kp P            &kp GRAVE
+                &mt LCTRL TAB   &mt LG(A) A  &kp S        &kp D        &mt LG(F) F  &kp G            &kp H            &kp J        &kp K        &kp L        &lt SCROLL SEMI  &kp SQT
+                &bspc_del       &mt LG(Z) Z  &mt LG(X) X  &mt LG(C) C  &mt LG(V) V  &mt LG(B) B      &kp N            &kp M        &kp COMMA    &kp DOT      &kp SLASH        &kp LC(ESC)
+                                                          &mo NAV      &kp LSHFT    &kp LGUI         &mt LG(RET) RET  &kp SPACE    &mo SYM
+            >;
+        };
+
+        mouse {
+            display-name = "Mouse";
+            // On for 700 ms after either ball moves. Clicks on both hands: F/D/S (Toucan2) and J/K/L (Velvet).
+            bindings = <
+                &trans  &trans        &trans    &trans    &trans         &trans          &trans  &trans        &trans    &trans    &trans         &trans
+                &trans  &kp LG(LEFT)  &trans    &trans    &kp LG(RIGHT)  &trans          &trans  &trans        &trans    &trans    &trans         &trans
+                &trans  &mo SCROLL    &mkp MB3  &mkp MB2  &mkp MB1       &mo SNIPER      &trans  &mkp MB1      &mkp MB2  &mkp MB3  &mo SCROLL     &trans
+                &trans  &trans        &trans    &trans    &trans         &trans          &trans  &kp LG(LEFT)  &trans    &trans    &kp LG(RIGHT)  &trans
+                                                &trans    &trans         &trans          &trans  &trans        &trans
+            >;
+        };
+
+        scroll {
+            display-name = "Scroll";
+            // Both balls scroll on this layer.
+            bindings = <
+                &trans  &trans  &trans    &trans    &trans    &trans      &trans  &trans    &trans    &trans    &trans  &trans
+                &trans  &trans  &trans    &trans    &trans    &trans      &trans  &trans    &trans    &trans    &trans  &trans
+                &trans  &trans  &mkp MB3  &mkp MB2  &mkp MB1  &trans      &trans  &mkp MB1  &mkp MB2  &mkp MB3  &trans  &trans
+                &trans  &trans  &trans    &trans    &trans    &trans      &trans  &trans    &trans    &trans    &trans  &trans
+                                          &trans    &trans    &trans      &trans  &trans    &trans
+            >;
+        };
+
+        sniper {
+            display-name = "Sniper";
+            // Both balls move at half speed on this layer.
+            bindings = <
+                &trans  &trans  &trans    &trans    &trans    &trans      &trans  &trans    &trans    &trans    &trans  &trans
+                &trans  &trans  &trans    &trans    &trans    &trans      &trans  &trans    &trans    &trans    &trans  &trans
+                &trans  &trans  &mkp MB3  &mkp MB2  &mkp MB1  &trans      &trans  &mkp MB1  &mkp MB2  &mkp MB3  &trans  &trans
+                &trans  &trans  &trans    &trans    &trans    &trans      &trans  &trans    &trans    &trans    &trans  &trans
+                                          &trans    &trans    &trans      &trans  &trans    &trans
+            >;
+        };
+
+        nav {
+            display-name = "Nav";
+            // Numbers, arrows, WiseTime and Word macros.
+            bindings = <
+                &kp GRAVE      &kp F1          &kp F2    &kp F3         &kp F4                   &kp F5                 &kp F6        &kp F7             &kp F8     &kp F9   &kp F10        &kp DEL
+                &kp LG(GRAVE)  &kp N1          &kp N2    &kp N3         &kp N4                   &kp N5                 &kp N6        &kp N7             &kp N8     &kp N9   &kp N0         &trans
+                &trans         &cap_in_Chrome  &kp HOME  &kp LS(LG(M))  &kp END                  &kp RET                &kp LA(LEFT)  &mt LA(LEFT) LEFT  &kp DOWN   &kp UP   &right_colon   &kp LA(RIGHT)
+                &trans         &trans          &trans    &trans         &paste_unformatted_word  &kp LC(LA(LG(M)))      &kp CLCK      &kp LG(LEFT)       &kp COMMA  &kp DOT  &kp LG(RIGHT)  &trans
+                                                         &to BASE       &trans                   &trans                 &bspc_del     &mo ADJ            &trans
+            >;
+        };
+
+        sym {
+            display-name = "Symbols";
+            // Slash position: tap for (), hold for [].
+            bindings = <
+                &kp TILDE  &kp EXCL  &kp AT    &kp HASH   &kp DLLR  &kp PRCNT      &kp CARET  &kp AMPS  &kp ASTRK  &kp LPAR  &kp RPAR             &kp DEL
+                &trans     &kp N1    &kp N2    &kp N3     &kp N4    &kp N5         &kp N6     &kp N7    &kp N8     &kp N9    &kp N0               &trans
+                &trans     &kp BSLH  &kp LPAR  &kp MINUS  &kp RPAR  &kp PLUS       &kp PRCNT  &kp LBRC  &kp SEMI   &kp RBRC  &kp EXCL             &kp QUESTION
+                &trans     &trans    &kp LT    &kp EQUAL  &kp GT    &kp DLLR       &kp AT     &kp PIPE  &kp TILDE  &kp AMPS  &macro_hold_tap 0 0  &trans
+                                               &trans     &trans    &kp HASH       &mo ADJ    &trans    &trans
+            >;
+        };
+
+        adj {
+            display-name = "Adjust";
+            // Reach it with Nav + Space, or Sym + Enter.
+            bindings = <
+                &none        &none  &none   &none    &none    &none        &none         &none         &none             &none         &none         &none
+                &bootloader  &none  &kp F1  &kp F2   &kp F3   &kp F4       &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2      &bt BT_SEL 3  &bt BT_SEL 4  &bt BT_CLR
+                &none        &none  &kp F5  &kp F6   &kp F7   &kp F8       &out OUT_BLE  &kp C_VOL_DN  &kp C_MUTE        &kp C_VOL_UP  &none         &studio_unlock
+                &none        &none  &kp F9  &kp F10  &kp F11  &kp F12      &out OUT_USB  &kp C_PREV    &kp C_PLAY_PAUSE  &kp C_NEXT    &none         &none
+                                            &none    &none    &none        &none         &none         &none
+            >;
+        };
+    };
+};
+
+/* ---------------- Trackballs ---------------- */
+
+/ {
+    input_processors {
+        // Turns on the Mouse layer when a ball moves, unless a key was pressed
+        // in the last 800 ms.
+        zip_auto_mouse: zip_auto_mouse {
+            compatible = "zmk,input-processor-temp-layer";
+            #input-processor-cells = <2>;
+            require-prior-idle-ms = <800>;
+            // Keys that do NOT turn the Mouse layer off, so double-click and
+            // drag work: Q R / A S D F G / J K L ; / M and slash
+            excluded-positions = <13 16 25 26 27 28 29 31 32 33 34 43 46>;
+        };
+    };
+};
+
+// Outside the Scroll and Sniper layers each ball keeps the board's own pipeline,
+// so the trackball tuning app (cursor/scroll mode, sensitivity) still works.
+
+// Right ball (wired to the central half). Its sensor is mounted rotated, so
+// every pipeline here has to undo that with X and Y inverts.
+&trackball_central_listener {
+    input-processors = <&zip_auto_mouse MOUSE 700>, <&zip_central_ball>;
+
+    scroller {
+        layers = <SCROLL>;
+        // X+Y orientation fix, then Y flipped again for scroll direction = X only
+        input-processors = <&zip_xy_transform INPUT_TRANSFORM_X_INVERT>,
+                           <&zip_xy_to_scroll_mapper>,
+                           <&zip_scroll_scaler 1 8>;
+    };
+
+    sniper {
+        layers = <SNIPER>;
+        input-processors = <&zip_xy_transform (INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)>,
+                           <&zip_xy_scaler 1 2>,
+                           <&zip_report_rate_limit 4>;
+    };
+};
+
+// Left ball (arrives over the split link, already oriented by the left half).
+&trackball_peripheral_listener {
+    input-processors = <&zip_auto_mouse MOUSE 700>;
+
+    scroller {
+        layers = <SCROLL>;
+        input-processors = <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>,
+                           <&zip_xy_to_scroll_mapper>,
+                           <&zip_scroll_scaler 1 8>;
+    };
+
+    sniper {
+        layers = <SNIPER>;
+        input-processors = <&zip_xy_scaler 1 2>;
+    };
+};
