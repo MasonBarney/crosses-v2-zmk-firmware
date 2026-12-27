@@ -145,7 +145,7 @@
 
         mouse {
             display-name = "Mouse";
-            // On for 700 ms after either ball moves. Clicks on both hands: F/D/S (Toucan2) and J/K/L (Velvet).
+            // On for 700 ms after the right ball moves. Clicks on both hands: F/D/S (Toucan2) and J/K/L (Velvet).
             bindings = <
                 &trans  &trans        &trans    &trans    &trans         &trans          &trans  &trans        &trans    &trans    &trans         &trans
                 &trans  &kp LG(LEFT)  &trans    &trans    &kp LG(RIGHT)  &trans          &trans  &trans        &trans    &trans    &trans         &trans
@@ -157,7 +157,7 @@
 
         scroll {
             display-name = "Scroll";
-            // Both balls scroll on this layer.
+            // The right ball scrolls on this layer.
             bindings = <
                 &trans  &trans  &trans    &trans    &trans    &trans      &trans  &trans    &trans    &trans    &trans  &trans
                 &trans  &trans  &trans    &trans    &trans    &trans      &trans  &trans    &trans    &trans    &trans  &trans
@@ -169,7 +169,7 @@
 
         sniper {
             display-name = "Sniper";
-            // Both balls move at half speed on this layer.
+            // The right ball moves at half speed on this layer.
             bindings = <
                 &trans  &trans  &trans    &trans    &trans    &trans      &trans  &trans    &trans    &trans    &trans  &trans
                 &trans  &trans  &trans    &trans    &trans    &trans      &trans  &trans    &trans    &trans    &trans  &trans
@@ -181,7 +181,7 @@
 
         nav {
             display-name = "Nav";
-            // Numbers, arrows, WiseTime and Word macros.
+            // Numbers, arrows, WiseTime and Word macros. Left ball scrolls sideways.
             bindings = <
                 &kp GRAVE      &kp F1          &kp F2    &kp F3         &kp F4                   &kp F5                 &kp F6        &kp F7             &kp F8     &kp F9   &kp F10        &kp DEL
                 &kp LG(GRAVE)  &kp N1          &kp N2    &kp N3         &kp N4                   &kp N5                 &kp N6        &kp N7             &kp N8     &kp N9   &kp N0         &trans
@@ -193,7 +193,7 @@
 
         sym {
             display-name = "Symbols";
-            // Slash position: tap for (), hold for [].
+            // Slash position: tap for (), hold for []. Left ball sets the volume.
             bindings = <
                 &kp TILDE  &kp EXCL  &kp AT    &kp HASH   &kp DLLR  &kp PRCNT      &kp CARET  &kp AMPS  &kp ASTRK  &kp LPAR  &kp RPAR             &kp DEL
                 &trans     &kp N1    &kp N2    &kp N3     &kp N4    &kp N5         &kp N6     &kp N7    &kp N8     &kp N9    &kp N0               &trans
@@ -221,7 +221,7 @@
 
 / {
     input_processors {
-        // Turns on the Mouse layer when a ball moves, unless a key was pressed
+        // Turns on the Mouse layer when the right ball moves, unless a key was pressed
         // in the last 800 ms.
         zip_auto_mouse: zip_auto_mouse {
             compatible = "zmk,input-processor-temp-layer";
@@ -231,14 +231,22 @@
             // drag work: Q R / A S D F G / J K L ; / M and slash
             excluded-positions = <13 16 25 26 27 28 29 31 32 33 34 43 46>;
         };
+
+        // Roll up = volume up, roll down = volume down. A higher step is less
+        // sensitive.
+        zip_ball_volume: zip_ball_volume {
+            compatible = "zmk,input-processor-ball-steps";
+            #input-processor-cells = <0>;
+            bindings = <&kp C_VOL_UP>, <&kp C_VOL_DN>;
+            step = <60>;
+        };
     };
 };
 
-// Outside the Scroll and Sniper layers each ball keeps the board's own pipeline,
-// so the trackball tuning app (cursor/scroll mode, sensitivity) still works.
-
-// Right ball (wired to the central half). Its sensor is mounted rotated, so
-// every pipeline here has to undo that with X and Y inverts.
+// Right ball = pointer. Outside the Scroll and Sniper layers it keeps the
+// board's own pipeline, so the trackball tuning app still works on it.
+// Its sensor is mounted rotated, so every pipeline has to undo that with X and
+// Y inverts. It is wired to the central half.
 &trackball_central_listener {
     input-processors = <&zip_auto_mouse MOUSE 700>, <&zip_central_ball>;
 
@@ -258,19 +266,27 @@
     };
 };
 
-// Left ball (arrives over the split link, already oriented by the left half).
+// Left ball = scroll wheel. It never moves the pointer or turns on the Mouse
+// layer. In the tuning app keep its mode on "Cursor": the scrolling is done
+// here, and the app's own Scroll mode would bypass the Nav and Symbols changes.
 &trackball_peripheral_listener {
-    input-processors = <&zip_auto_mouse MOUSE 700>;
+    // Every layer except the two below: up/down only (sideways is zeroed)
+    input-processors = <&zip_x_scaler 0 1>,
+                       <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>,
+                       <&zip_xy_to_scroll_mapper>,
+                       <&zip_scroll_scaler 1 8>;
 
-    scroller {
-        layers = <SCROLL>;
-        input-processors = <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>,
+    // Nav: left/right only (up/down is zeroed)
+    sideways {
+        layers = <NAV>;
+        input-processors = <&zip_y_scaler 0 1>,
                            <&zip_xy_to_scroll_mapper>,
                            <&zip_scroll_scaler 1 8>;
     };
 
-    sniper {
-        layers = <SNIPER>;
-        input-processors = <&zip_xy_scaler 1 2>;
+    // Symbols: volume
+    volume {
+        layers = <SYM>;
+        input-processors = <&zip_ball_volume>;
     };
 };

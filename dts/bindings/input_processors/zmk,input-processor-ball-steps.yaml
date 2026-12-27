@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  Taps a binding each time a trackball rolls a set distance up or down.
+  Swallows all pointer movement while it is active.
+
+compatible: "zmk,input-processor-ball-steps"
+
+include: ip_zero_param.yaml
+
+properties:
+  bindings:
+    type: phandle-array
+    required: true
+    description: Exactly two bindings - roll up, then roll down.
+  step:
+    type: int
+    default: 60
+    description: Sensor counts per tap. Higher is less sensitive.
+  tap-ms:
+    type: int
+    default: 5
+    description: How long each tap is held.
+  reset-ms:
+    type: int
+    default: 300
+    description: Forget a partial step after the ball has been still this long.

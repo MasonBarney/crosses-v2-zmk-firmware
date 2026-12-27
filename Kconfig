@@ -1,0 +1,5 @@
+config ZMK_INPUT_PROCESSOR_BALL_STEPS
+	bool "Turn trackball rolls into key taps"
+	default y
+	depends on DT_HAS_ZMK_INPUT_PROCESSOR_BALL_STEPS_ENABLED
+	depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
